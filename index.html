@@ -37,6 +37,8 @@
   .btn-wa{ background:var(--green); color:#fff; }
   .sent-toggle{ margin-left:auto; display:flex; align-items:center; gap:7px; font-size:13px; font-weight:600; color:var(--green); cursor:pointer; }
   .sent-toggle input{ width:20px; height:20px; accent-color:var(--green); cursor:pointer; }
+  .section-title{ font-family:'Cormorant Garamond',Georgia,serif; font-size:24px; font-weight:700; color:var(--green); margin:26px 0 4px; }
+  .section-sub{ font-size:13px; color:var(--muted); margin-bottom:12px; }
   .empty{ text-align:center; color:var(--muted); padding:30px 0; font-size:14px; }
   .addbox{ background:var(--card); border:1px dashed var(--green); border-radius:14px; padding:16px; margin-top:18px; }
   .addbox h2{ font-family:'Cormorant Garamond',Georgia,serif; color:var(--green); font-size:20px; margin-bottom:10px; }
@@ -69,6 +71,10 @@
   <div id="list"></div>
   <div class="empty" id="empty" style="display:none">Tidak ada tamu yang cocok.</div>
 
+  <h2 class="section-title">Link Publik Grup</h2>
+  <p class="section-sub">Satu link untuk satu grup — siapa pun yang membuka link ini disapa atas nama grupnya, dan tiap orang yang isi RSVP dapat entry + QR code sendiri di dashboard. <span id="groupProgress"></span></p>
+  <div id="groupList"></div>
+
   <div class="addbox">
     <h2>+ Tambah tamu baru</h2>
     <input id="addName" type="text" placeholder="Nama tamu (sesuai dashboard)">
@@ -81,6 +87,7 @@
 
 <script>
 const BASE_GUESTS = [{"name": "Grup Losmen + Pasangan (klo ada hehe)", "code": "401QCX", "count": 1}, {"name": "Bu Fajri", "code": "LU6183", "count": 1}, {"name": "Bu Rinceu", "code": "GEJL03", "count": 1}, {"name": "Bude Lely", "code": "NKXMO7", "count": 1}, {"name": "Pak Bukhori dan Ummi Icha", "code": "I0W6BQ", "count": 1}, {"name": "Pak RT 01", "code": "4IM5KB", "count": 1}, {"name": "Pak RW 11", "code": "XH25WK", "count": 1}, {"name": "Grup Liqo Dian Anyar", "code": "R781PW", "count": 1}, {"name": "Grup Liqo Griya Asri 2", "code": "3ILCBD", "count": 1}, {"name": "Grup Liqo Griya Asri 1", "code": "MZEF1P", "count": 1}, {"name": "Grup Pratama", "code": "CGXPHO", "count": 1}, {"name": "Grup Dewasa", "code": "NWI1BJ", "count": 1}, {"name": "Grup Utama", "code": "HP2ZMR", "count": 1}, {"name": "Keluarga Besar Ngawi", "code": "W1RKYV", "count": 1}, {"name": "Keluarga Besar Soetjipto", "code": "RYDLJK", "count": 1}, {"name": "Mamah Tengku", "code": "X5ICA8", "count": 2}, {"name": "Mitha & Pasangan", "code": "TADE2X", "count": 1}, {"name": "Silvia", "code": "3HXSYZ", "count": 1}, {"name": "Kak Kiky & Kak Gilang", "code": "IMD3HX", "count": 2}, {"name": "Populative", "code": "3QHG9D", "count": 2}, {"name": "Bunda Erika & Pasangan", "code": "VH58UY", "count": 2}, {"name": "Kak Veni & Pasangan", "code": "JT1GE7", "count": 2}, {"name": "Kak Nahla", "code": "FMDYBI", "count": 2}, {"name": "Kak Tessa & Pasangan", "code": "JZ5RLC", "count": 2}, {"name": "Kak Liana & Pasangan", "code": "FYDM5C", "count": 2}, {"name": "Kak Ica & Pasangan", "code": "8OG469", "count": 2}, {"name": "Alfiah", "code": "F6YNCV", "count": 1}, {"name": "Salma & Pasangan", "code": "MX7VRY", "count": 2}, {"name": "Syahla & Pasangan", "code": "5RNK1I", "count": 2}, {"name": "Kak Festien & Pasangan", "code": "V1TO02", "count": 2}, {"name": "Kak Mitha & Pasangan", "code": "CHF23A", "count": 2}, {"name": "Kak Ichis", "code": "DM7HIE", "count": 1}, {"name": "Refina & Pasangan", "code": "PVMQZL", "count": 2}, {"name": "Dara", "code": "8KX7IN", "count": 1}, {"name": "Kak Dini & Pasangan", "code": "X4AG6Q", "count": 2}, {"name": "Teh Bella & Pasangan", "code": "CI5AQL", "count": 2}, {"name": "Kak Fia & Pasangan", "code": "87Z9RC", "count": 2}, {"name": "Kak Upu & Pasangan", "code": "N1BTVF", "count": 2}, {"name": "Teh Fatkul & Pasangan", "code": "KERHMJ", "count": 2}, {"name": "A Galih & Pasangan", "code": "WCS3QF", "count": 2}, {"name": "Ken & Pasangan", "code": "1UR2MH", "count": 2}, {"name": "Teh Fitri", "code": "G3HCQS", "count": 1}, {"name": "Debby", "code": "VS793O", "count": 1}, {"name": "Cucu Suarsih & Pasangan", "code": "YHBAWR", "count": 2}, {"name": "Syifa, Ulfah, Alifa", "code": "DEJ1LO", "count": 2}, {"name": "Kamila G.", "code": "ZE5XVR", "count": 1}, {"name": "Teh Irene & Pasangan", "code": "BYN75S", "count": 1}, {"name": "Firda", "code": "ITE9X7", "count": 1}, {"name": "Irli", "code": "FGJZIW", "count": 1}, {"name": "Zidan Hamdani", "code": "I18DOH", "count": 1}, {"name": "Elma Solihati", "code": "U402ZB", "count": 1}, {"name": "Nisa Meisa Z & Pasangan", "code": "RLSI93", "count": 2}, {"name": "Wulan & Pasangan", "code": "SL2RJT", "count": 2}, {"name": "HMJ Sastra Inggris UIN 2019", "code": "HTGC4E", "count": 2}, {"name": "Ganjenita", "code": "7UA2ER", "count": 2}, {"name": "Riska S. & Pasangan", "code": "TGD26N", "count": 2}, {"name": "Wulan Purnama", "code": "MXKL6O", "count": 1}, {"name": "Lira Amanda & Pasangan", "code": "2B0NMF", "count": 2}, {"name": "Elvina & Pasangan", "code": "FZIP2R", "count": 2}, {"name": "Arras & Pasangan", "code": "HBGUTO", "count": 2}];
+const GROUPS = ["Grup Losmen","Keluarga Besar Ngawi","Keluarga Besar Soetjipto","Grup Liqo Griya Asri 1","Grup Liqo Griya Asri 2","Grup Liqo Dian Anyar","Grup Utama","Grup Dewasa","Grup Pratama","HMJ Sastra Inggris UIN 2019","Populative","Ganjenita"];
 const LS_SENT = 'kirimUndangan.sent.v1';
 const LS_EXTRA = 'kirimUndangan.extra.v1';
 
@@ -177,6 +184,63 @@ document.getElementById('addBtn').addEventListener('click', () => {
   document.getElementById('addName').value = ''; document.getElementById('addCode').value = '';
   render();
 });
+function publicLinkFor(name){ return 'https://jidantazkia.my.id/?to=' + encodeURIComponent(name); }
+function publicMessageFor(name){
+  return 'Kepada Yth. Bapak/Ibu *' + name + '*\n_di tempat_\n\n' +
+  'Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara Resepsi Pernikahan Kami\n\n' +
+  'Info lebih lengkap klik link dibawah ini\n' + publicLinkFor(name) + '\n\n' +
+  'Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n' +
+  'Kami yang berbahagia\n*Jidan & Tazkia*\n\n' +
+  '`Mohon isi form RSVP untuk konfirmasi kehadiran anda`';
+}
+const groupListEl = document.getElementById('groupList');
+function renderGroups(){
+  const sentCount = GROUPS.filter(n => sentMap['pub:' + n]).length;
+  document.getElementById('groupProgress').textContent = sentCount + ' dari ' + GROUPS.length + ' grup terkirim.';
+  groupListEl.innerHTML = GROUPS.map(n => {
+    const key = 'pub:' + n;
+    const sent = !!sentMap[key];
+    const wa = 'https://wa.me/?text=' + encodeURIComponent(publicMessageFor(n));
+    return '<div class="card' + (sent ? ' sent' : '') + '">' +
+      '<div class="card-top"><div><div class="gname">' + esc(n) + '</div>' +
+      '<div class="gmeta">link publik &middot; ' + esc(publicLinkFor(n)) + '</div></div>' +
+      '<span class="badge">&#10003; Terkirim</span></div>' +
+      '<div class="actions">' +
+      '<button class="btn btn-copy" data-copylink="' + esc(n) + '">Copy Link</button>' +
+      '<button class="btn btn-copy" data-copymsg="' + esc(n) + '">Copy Pesan</button>' +
+      '<a class="btn btn-wa" href="' + wa + '" target="_blank" rel="noopener">Kirim via WA</a>' +
+      '<label class="sent-toggle"><input type="checkbox" data-sentpub="' + esc(n) + '"' + (sent ? ' checked' : '') + '> Sudah terkirim</label>' +
+      '</div></div>';
+  }).join('');
+}
+async function copyText(text, btn, label){
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch(e2){}
+    ta.remove();
+  }
+  btn.textContent = ok ? 'Tercopy ✓' : 'Gagal copy';
+  setTimeout(() => { btn.textContent = label; }, 1600);
+}
+groupListEl.addEventListener('click', (e) => {
+  const bl = e.target.closest('[data-copylink]');
+  if (bl) { copyText(publicLinkFor(bl.dataset.copylink), bl, 'Copy Link'); return; }
+  const bm = e.target.closest('[data-copymsg]');
+  if (bm) { copyText(publicMessageFor(bm.dataset.copymsg), bm, 'Copy Pesan'); }
+});
+groupListEl.addEventListener('change', (e) => {
+  const cb = e.target.closest('[data-sentpub]');
+  if (!cb) return;
+  const key = 'pub:' + cb.dataset.sentpub;
+  if (cb.checked) sentMap[key] = true; else delete sentMap[key];
+  localStorage.setItem(LS_SENT, JSON.stringify(sentMap));
+  renderGroups();
+});
+renderGroups();
 render();
 </script>
 </body>
