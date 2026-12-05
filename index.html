@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Kirim Undangan — Jidan &amp; Tazkia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --green:#1d4d33; --green2:#295e41; --cream:#fdf8ec; --card:#fffdf4; --ink:#2c2c2c; --muted:#7a7565; --pink:#e8a7bf; --line:#e7dfc9; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Inter',system-ui,sans-serif; background:var(--cream); color:var(--ink); padding:20px 14px 60px; }
+  .wrap{ max-width:560px; margin:0 auto; }
+  header{ text-align:center; margin-bottom:18px; }
+  h1{ font-family:'Cormorant Garamond',Georgia,serif; font-weight:700; font-size:30px; color:var(--green); line-height:1.15; }
+  header p{ color:var(--muted); font-size:13px; margin-top:4px; }
+  .progress-box{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  .progress-label{ font-weight:600; font-size:14px; color:var(--green); display:flex; justify-content:space-between; }
+  .bar{ height:10px; background:#efe8d2; border-radius:99px; margin-top:8px; overflow:hidden; }
+  .bar > div{ height:100%; background:var(--green2); border-radius:99px; width:0%; transition:width .3s ease; }
+  .controls{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  #search{ flex:1 1 180px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-size:15px; background:#fff; font-family:inherit; }
+  .filters{ display:flex; gap:6px; }
+  .filters button{ border:1px solid var(--green); background:#fff; color:var(--green); padding:10px 12px; border-radius:99px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .filters button.active{ background:var(--green); color:#fff; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
+  .card.sent{ opacity:.62; }
+  .card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .gname{ font-family:'Cormorant Garamond',Georgia,serif; font-size:21px; font-weight:700; color:var(--green); line-height:1.2; }
+  .gmeta{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .badge{ display:none; background:var(--green); color:#fff; font-size:11px; font-weight:700; padding:4px 9px; border-radius:99px; white-space:nowrap; }
+  .card.sent .badge{ display:inline-block; }
+  .actions{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .btn{ border:none; cursor:pointer; font-family:inherit; font-weight:600; font-size:14px; padding:11px 16px; border-radius:99px; text-decoration:none; display:inline-block; }
+  .btn-copy{ background:#fff; color:var(--green); border:1.5px solid var(--green); }
+  .btn-wa{ background:var(--green); color:#fff; }
+  .sent-toggle{ margin-left:auto; display:flex; align-items:center; gap:7px; font-size:13px; font-weight:600; color:var(--green); cursor:pointer; }
+  .sent-toggle input{ width:20px; height:20px; accent-color:var(--green); cursor:pointer; }
+  .empty{ text-align:center; color:var(--muted); padding:30px 0; font-size:14px; }
+  .addbox{ background:var(--card); border:1px dashed var(--green); border-radius:14px; padding:16px; margin-top:18px; }
+  .addbox h2{ font-family:'Cormorant Garamond',Georgia,serif; color:var(--green); font-size:20px; margin-bottom:10px; }
+  .addbox input{ width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; margin-bottom:8px; font-family:inherit; background:#fff; }
+  .addbox .btn{ width:100%; }
+  footer{ text-align:center; color:var(--muted); font-size:12px; margin-top:22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Kirim Undangan<br>Jidan &amp; Tazkia</h1>
+    <p>Sabtu, 19 Desember 2026 — Lisung Dulang Resto</p>
+  </header>
+
+  <div class="progress-box">
+    <div class="progress-label"><span id="progressText">0 dari 60 terkirim</span><span id="progressPct"></span></div>
+    <div class="bar"><div id="progressBar"></div></div>
+  </div>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Cari nama tamu…" autocomplete="off">
+    <div class="filters">
+      <button data-filter="all" class="active">Semua</button>
+      <button data-filter="unsent">Belum</button>
+      <button data-filter="sent">Sudah</button>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <div class="empty" id="empty" style="display:none">Tidak ada tamu yang cocok.</div>
+
+  <div class="addbox">
+    <h2>+ Tambah tamu baru</h2>
+    <input id="addName" type="text" placeholder="Nama tamu (sesuai dashboard)">
+    <input id="addCode" type="text" placeholder="Kode tamu (6 karakter, dari dashboard)" maxlength="6" style="text-transform:uppercase">
+    <button class="btn btn-wa" id="addBtn">Tambah ke daftar</button>
+  </div>
+
+  <footer>Centang &ldquo;Sudah terkirim&rdquo; tersimpan di browser perangkat ini.</footer>
+</div>
+
+<script>
+const BASE_GUESTS = [{"name": "Grup Losmen + Pasangan (klo ada hehe)", "code": "401QCX", "count": 1}, {"name": "Bu Fajri", "code": "LU6183", "count": 1}, {"name": "Bu Rinceu", "code": "GEJL03", "count": 1}, {"name": "Bude Lely", "code": "NKXMO7", "count": 1}, {"name": "Pak Bukhori dan Ummi Icha", "code": "I0W6BQ", "count": 1}, {"name": "Pak RT 01", "code": "4IM5KB", "count": 1}, {"name": "Pak RW 11", "code": "XH25WK", "count": 1}, {"name": "Grup Liqo Dian Anyar", "code": "R781PW", "count": 1}, {"name": "Grup Liqo Griya Asri 2", "code": "3ILCBD", "count": 1}, {"name": "Grup Liqo Griya Asri 1", "code": "MZEF1P", "count": 1}, {"name": "Grup Pratama", "code": "CGXPHO", "count": 1}, {"name": "Grup Dewasa", "code": "NWI1BJ", "count": 1}, {"name": "Grup Utama", "code": "HP2ZMR", "count": 1}, {"name": "Keluarga Besar Ngawi", "code": "W1RKYV", "count": 1}, {"name": "Keluarga Besar Soetjipto", "code": "RYDLJK", "count": 1}, {"name": "Mamah Tengku", "code": "X5ICA8", "count": 2}, {"name": "Mitha & Pasangan", "code": "TADE2X", "count": 1}, {"name": "Silvia", "code": "3HXSYZ", "count": 1}, {"name": "Kak Kiky & Kak Gilang", "code": "IMD3HX", "count": 2}, {"name": "Populative", "code": "3QHG9D", "count": 2}, {"name": "Bunda Erika & Pasangan", "code": "VH58UY", "count": 2}, {"name": "Kak Veni & Pasangan", "code": "JT1GE7", "count": 2}, {"name": "Kak Nahla", "code": "FMDYBI", "count": 2}, {"name": "Kak Tessa & Pasangan", "code": "JZ5RLC", "count": 2}, {"name": "Kak Liana & Pasangan", "code": "FYDM5C", "count": 2}, {"name": "Kak Ica & Pasangan", "code": "8OG469", "count": 2}, {"name": "Alfiah", "code": "F6YNCV", "count": 1}, {"name": "Salma & Pasangan", "code": "MX7VRY", "count": 2}, {"name": "Syahla & Pasangan", "code": "5RNK1I", "count": 2}, {"name": "Kak Festien & Pasangan", "code": "V1TO02", "count": 2}, {"name": "Kak Mitha & Pasangan", "code": "CHF23A", "count": 2}, {"name": "Kak Ichis", "code": "DM7HIE", "count": 1}, {"name": "Refina & Pasangan", "code": "PVMQZL", "count": 2}, {"name": "Dara", "code": "8KX7IN", "count": 1}, {"name": "Kak Dini & Pasangan", "code": "X4AG6Q", "count": 2}, {"name": "Teh Bella & Pasangan", "code": "CI5AQL", "count": 2}, {"name": "Kak Fia & Pasangan", "code": "87Z9RC", "count": 2}, {"name": "Kak Upu & Pasangan", "code": "N1BTVF", "count": 2}, {"name": "Teh Fatkul & Pasangan", "code": "KERHMJ", "count": 2}, {"name": "A Galih & Pasangan", "code": "WCS3QF", "count": 2}, {"name": "Ken & Pasangan", "code": "1UR2MH", "count": 2}, {"name": "Teh Fitri", "code": "G3HCQS", "count": 1}, {"name": "Debby", "code": "VS793O", "count": 1}, {"name": "Cucu Suarsih & Pasangan", "code": "YHBAWR", "count": 2}, {"name": "Syifa, Ulfah, Alifa", "code": "DEJ1LO", "count": 2}, {"name": "Kamila G.", "code": "ZE5XVR", "count": 1}, {"name": "Teh Irene & Pasangan", "code": "BYN75S", "count": 1}, {"name": "Firda", "code": "ITE9X7", "count": 1}, {"name": "Irli", "code": "FGJZIW", "count": 1}, {"name": "Zidan Hamdani", "code": "I18DOH", "count": 1}, {"name": "Elma Solihati", "code": "U402ZB", "count": 1}, {"name": "Nisa Meisa Z & Pasangan", "code": "RLSI93", "count": 2}, {"name": "Wulan & Pasangan", "code": "SL2RJT", "count": 2}, {"name": "HMJ Sastra Inggris UIN 2019", "code": "HTGC4E", "count": 2}, {"name": "Ganjenita", "code": "7UA2ER", "count": 2}, {"name": "Riska S. & Pasangan", "code": "TGD26N", "count": 2}, {"name": "Wulan Purnama", "code": "MXKL6O", "count": 1}, {"name": "Lira Amanda & Pasangan", "code": "2B0NMF", "count": 2}, {"name": "Elvina & Pasangan", "code": "FZIP2R", "count": 2}, {"name": "Arras & Pasangan", "code": "HBGUTO", "count": 2}];
+const LS_SENT = 'kirimUndangan.sent.v1';
+const LS_EXTRA = 'kirimUndangan.extra.v1';
+
+function loadJSON(key, fallback){ try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e){ return fallback; } }
+let sentMap = loadJSON(LS_SENT, {});
+let extraGuests = loadJSON(LS_EXTRA, []);
+let filter = 'all';
+
+function allGuests(){
+  const seen = new Set(); const out = [];
+  for (const g of BASE_GUESTS.concat(extraGuests)) { if (!seen.has(g.code)) { seen.add(g.code); out.push(g); } }
+  return out;
+}
+function messageFor(g){
+  return 'Kepada Yth. Bapak/Ibu *' + g.name + '*\n_di tempat_\n\n' +
+  'Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, untuk menghadiri acara Resepsi Pernikahan Kami\n\n' +
+  'Info lebih lengkap klik link dibawah ini\nhttps://jidantazkia.my.id/' + g.code + '\n\n' +
+  'Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n' +
+  'Kami yang berbahagia\n*Jidan & Tazkia*\n\n' +
+  '`Mohon isi form RSVP untuk konfirmasi kehadiran anda`';
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+const listEl = document.getElementById('list');
+const emptyEl = document.getElementById('empty');
+
+function render(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const guests = allGuests();
+  const sentCount = guests.filter(g => sentMap[g.code]).length;
+  document.getElementById('progressText').textContent = sentCount + ' dari ' + guests.length + ' terkirim';
+  document.getElementById('progressPct').textContent = guests.length ? Math.round(sentCount/guests.length*100) + '%' : '';
+  document.getElementById('progressBar').style.width = (guests.length ? sentCount/guests.length*100 : 0) + '%';
+
+  const visible = guests.filter(g => {
+    if (filter === 'sent' && !sentMap[g.code]) return false;
+    if (filter === 'unsent' && sentMap[g.code]) return false;
+    return g.name.toLowerCase().includes(q);
+  });
+  emptyEl.style.display = visible.length ? 'none' : 'block';
+  listEl.innerHTML = visible.map(g => {
+    const sent = !!sentMap[g.code];
+    const wa = 'https://wa.me/?text=' + encodeURIComponent(messageFor(g));
+    return '<div class="card' + (sent ? ' sent' : '') + '">' +
+      '<div class="card-top"><div><div class="gname">' + esc(g.name) + '</div>' +
+      '<div class="gmeta">' + g.count + ' tamu &middot; kode ' + g.code + '</div></div>' +
+      '<span class="badge">&#10003; Terkirim</span></div>' +
+      '<div class="actions">' +
+      '<button class="btn btn-copy" data-copy="' + g.code + '">Copy Pesan</button>' +
+      '<a class="btn btn-wa" href="' + wa + '" target="_blank" rel="noopener">Kirim via WA</a>' +
+      '<label class="sent-toggle"><input type="checkbox" data-sent="' + g.code + '"' + (sent ? ' checked' : '') + '> Sudah terkirim</label>' +
+      '</div></div>';
+  }).join('');
+}
+listEl.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-copy]');
+  if (!btn) return;
+  const g = allGuests().find(x => x.code === btn.dataset.copy);
+  if (!g) return;
+  const text = messageFor(g);
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch(e2){}
+    ta.remove();
+  }
+  btn.textContent = ok ? 'Tercopy ✓' : 'Gagal copy';
+  setTimeout(() => { btn.textContent = 'Copy Pesan'; }, 1600);
+});
+listEl.addEventListener('change', (e) => {
+  const cb = e.target.closest('[data-sent]');
+  if (!cb) return;
+  if (cb.checked) sentMap[cb.dataset.sent] = true; else delete sentMap[cb.dataset.sent];
+  localStorage.setItem(LS_SENT, JSON.stringify(sentMap));
+  render();
+});
+document.getElementById('search').addEventListener('input', render);
+document.querySelectorAll('.filters button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); filter = b.dataset.filter; render();
+  });
+});
+document.getElementById('addBtn').addEventListener('click', () => {
+  const name = document.getElementById('addName').value.trim();
+  const code = document.getElementById('addCode').value.trim().toUpperCase();
+  if (!name || code.length !== 6) { alert('Isi nama dan kode 6 karakter dari dashboard dulu ya.'); return; }
+  if (allGuests().some(g => g.code === code)) { alert('Kode itu sudah ada di daftar.'); return; }
+  extraGuests.push({ name, code, count: 1 });
+  localStorage.setItem(LS_EXTRA, JSON.stringify(extraGuests));
+  document.getElementById('addName').value = ''; document.getElementById('addCode').value = '';
+  render();
+});
+render();
+</script>
+</body>
+</html>
